@@ -17,35 +17,91 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow-x: hidden;
-      background: linear-gradient(-45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
-      background-size: 400% 400%;
-      animation: gradientBG 10s ease infinite;
+      overflow: hidden;
+      background-color: #111;
       color: white;
-      padding: 20px 0;
+      padding: 25px 0;
+      position: relative;
     }
 
-    @keyframes gradientBG {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    /* Arrière-plan photo légèrement flouté */
+    .bg-photo {
+      position: fixed;
+      inset: -12px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(5px) brightness(0.75);
+      -webkit-filter: blur(5px) brightness(0.75);
+      transition: background-image 0.6s ease-in-out;
+      z-index: -2;
+      transform: scale(1.04);
     }
 
-    /* Carte centrale */
+    /* Voile léger */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(72, 219, 251, 0.12), rgba(0, 0, 0, 0.35));
+      z-index: -1;
+    }
+
+    /* Toile Canvas pour la physique des confettis et feux d'artifice */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Éléments festifs qui dansent autour de la carte */
+    .dancer {
+      position: fixed;
+      font-size: 2rem;
+      z-index: 12;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+      animation: danceGroove var(--dance-dur, 2.2s) ease-in-out infinite;
+    }
+
+    @keyframes danceGroove {
+      0%, 100% {
+        transform: translateY(0px) rotate(-10deg) scale(1);
+      }
+      25% {
+        transform: translateY(-14px) rotate(12deg) scale(1.12);
+      }
+      50% {
+        transform: translateY(-4px) rotate(-8deg) scale(0.96);
+      }
+      75% {
+        transform: translateY(-16px) rotate(14deg) scale(1.1);
+      }
+    }
+
+    /* Carte centrale en verre dépoli */
     .card {
       position: relative;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(20, 20, 25, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
       border-radius: 25px;
       padding: 35px 25px 25px;
       text-align: center;
-      width: 90%;
-      max-width: 400px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
-      animation: floatCard 3s ease-in-out infinite;
+      width: 92%;
+      max-width: 420px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      animation: floatCard 3.5s ease-in-out infinite;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .card.hidden-screen {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
     }
 
     @keyframes floatCard {
@@ -53,15 +109,14 @@
       50% { transform: translateY(-8px); }
     }
 
-    /* Cadre rond pour la photo */
     .photo-frame {
-      width: 130px;
-      height: 130px;
-      margin: 0 auto 18px;
+      width: 128px;
+      height: 128px;
+      margin: 0 auto 15px;
       border-radius: 50%;
       padding: 4px;
       background: linear-gradient(45deg, #feca57, #ff6b6b, #48dbfb, #ff9ff3);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
       animation: glowPulse 2.5s ease-in-out infinite;
     }
 
@@ -77,75 +132,92 @@
       border-radius: 50%;
       border: 3px solid white;
       background-color: rgba(255, 255, 255, 0.2);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .photo-fade {
+      opacity: 0.25;
+      transform: scale(0.94);
     }
 
     h1 {
-      font-size: 1.9rem;
-      margin-bottom: 5px;
-      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .name {
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: bold;
       color: #ffeaa7;
       margin-bottom: 18px;
-      text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.3);
+      text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.55);
       letter-spacing: 0.5px;
     }
 
+    .message-box {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      padding: 0 4px;
+    }
+
     p {
-      font-size: 1.05rem;
-      line-height: 1.6;
-      margin-bottom: 25px;
-      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: #ffeaa7;
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
 
     button {
       background: #ffffff;
       color: #ff6b6b;
       border: none;
-      padding: 14px 28px;
+      padding: 15px 30px;
       font-size: 1.05rem;
       font-weight: bold;
       border-radius: 50px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: btnPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 8px 22px rgba(255, 255, 255, 0.25); }
+      50% { box-shadow: 0 8px 28px rgba(254, 202, 87, 0.7); }
     }
 
     button:active {
       transform: scale(0.92);
     }
 
-    /* Signature en bas */
     .signature {
       margin-top: 22px;
       font-size: 0.72rem;
       opacity: 0.85;
       font-style: italic;
       letter-spacing: 0.3px;
-      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
     }
 
-    /* Confettis */
-    .confetti {
-      position: fixed;
-      width: 10px;
-      height: 10px;
-      top: -10px;
-      border-radius: 2px;
-      animation: fall linear forwards;
-      z-index: 1;
-    }
-
-    @keyframes fall {
-      to {
-        transform: translateY(110vh) rotate(720deg);
-      }
-    }
-
-    /* Ballons en arrière-plan */
     .balloon {
       position: fixed;
       bottom: -100px;
@@ -160,9 +232,171 @@
         transform: translateY(-130vh) translateX(20px);
       }
     }
+
+    /* Compte à rebours de 3 à 0 */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(10, 10, 18, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .countdown-overlay.active {
+      display: flex;
+    }
+
+    .countdown-label {
+      font-size: 1rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffeaa7;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .countdown-number {
+      font-size: 6.5rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(45deg, #feca57, #ff6b6b, #48dbfb, #ff9ff3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 12px 35px rgba(255, 255, 255, 0.25);
+      animation: countPop 0.85s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(0.35) rotate(-12deg); opacity: 0; }
+      60% { transform: scale(1.18) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* Fenêtre surprise qui s'ouvre après le compte à rebours */
+    .surprise-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(12, 12, 20, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .surprise-modal.active {
+      display: flex;
+      animation: modalFadeIn 0.4s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .surprise-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    .surprise-box h2 {
+      font-size: 1.5rem;
+      color: #ffeaa7;
+      margin-bottom: 4px;
+    }
+
+    .surprise-sub {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+
+    .featured-photo-wrap {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(45deg, #feca57, #ff6b6b, #48dbfb, #ff9ff3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: photoAppear 0.55s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    @keyframes photoAppear {
+      0% { transform: scale(0.65) rotate(-4deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .featured-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .surprise-note {
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .music-btn {
+      background: rgba(255, 234, 167, 0.22);
+      color: #ffeaa7;
+      border: 1px solid rgba(255, 234, 167, 0.5);
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      animation: none;
+    }
+
+    .back-btn {
+      background: #ffffff;
+      color: #ff6b6b;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      animation: none;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Musique de fond pour tout le long -->
+  <audio id="bg-music" src="musique.mp3" loop preload="auto"></audio>
+
+  <!-- Arrière-plan photo légèrement flouté -->
+  <div class="bg-photo" id="bg-photo" style="background-image: url('photo1.jpg');"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- Éléments qui dansent autour de la carte -->
+  <div class="dancer" style="top: 10%; left: 7%; --dance-dur: 2.0s;">🎉</div>
+  <div class="dancer" style="top: 14%; right: 8%; --dance-dur: 2.4s;">✨</div>
+  <div class="dancer" style="bottom: 18%; left: 6%; --dance-dur: 2.1s;">🥳</div>
+  <div class="dancer" style="bottom: 22%; right: 7%; --dance-dur: 2.5s;">🎶</div>
 
   <!-- Ballons qui montent -->
   <div class="balloon" style="left: 8%; animation-duration: 7s;">🎈</div>
@@ -171,53 +405,412 @@
   <div class="balloon" style="left: 85%; animation-duration: 8s; animation-delay: 3s;">🎁</div>
 
   <!-- Carte principale -->
-  <div class="card">
+  <div class="card" id="main-card">
     <div class="photo-frame">
-      <!-- Remplace le fichier photo.jpg dans le même dossier -->
-      <img src="photo.jpg" alt="Princesse Koné">
+      <img id="slideshow-photo" src="photo1.jpg" alt="Princesse Koné">
     </div>
 
     <h1>Joyeux Anniversaire !</h1>
     <div class="name">Princesse Koné ✨</div>
     
-    <p>
-      Joyeux anniversaire et bonne année à toi ! Profite à fond de ton jour. 
-      Qu'Allah veille sur toi et sur toute ta famille, et qu'il t'accorde le bonheur, 
-      l'argent et la prospérité tout au long de cette année.
-    </p>
+    <div class="message-box">
+      <p><span id="typed-text"></span><span class="cursor" id="cursor"></span></p>
+    </div>
     
-    <button onclick="lancerFete()">Lancer la fête 🎊</button>
+    <button onclick="demarrerSequenceCadeau()">Appuie sur le cadeau 🎁</button>
 
     <div class="signature">Un cadeau spécial pour une personne spéciale</div>
   </div>
 
+  <!-- Compte à rebours de 3 à 0 -->
+  <div class="countdown-overlay" id="countdown-overlay">
+    <div class="countdown-label">Prépare-toi...</div>
+    <div class="countdown-number" id="countdown-number">3</div>
+  </div>
+
+  <!-- Fenêtre surprise qui s'ouvre après le compte à rebours -->
+  <div class="surprise-modal" id="surprise-modal">
+    <div class="surprise-box">
+      <h2>C'est la fête ! 🎉</h2>
+      <p class="surprise-sub">Joyeux anniversaire &amp; bonne année, Princesse Koné ✨</p>
+
+      <div class="featured-photo-wrap">
+        <img id="modal-photo-1" src="photo1.jpg" alt="Photo 1 de Princesse Koné">
+      </div>
+
+      <p class="surprise-note">
+        Que ce nouveau chapitre t'apporte autant de sourires que tu en offres autour de toi !
+      </p>
+
+      <div class="modal-actions">
+        <button class="music-btn" id="music-toggle-btn" onclick="basculerMusique()">🔊 Musique ON</button>
+        <button class="back-btn" onclick="fermerFenetreSurprise()">← Retour</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas pour les confettis et feux d'artifice -->
+  <canvas id="fx-canvas"></canvas>
+
   <script>
-    function creerConfetti() {
-      const confetti = document.createElement('div');
-      confetti.classList.add('confetti');
-      
-      const couleurs = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#1dd1a1', '#ffffff'];
-      confetti.style.backgroundColor = couleurs[Math.floor(Math.random() * couleurs.length)];
-      confetti.style.left = Math.random() * 100 + 'vw';
-      confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-      confetti.style.width = (Math.random() * 8 + 6) + 'px';
-      confetti.style.height = (Math.random() * 8 + 6) + 'px';
+    /* --- DIAPORAMA PHOTOS SUR LA CARTE PRINCIPALE --- */
+    const photos = [
+      "photo1.jpg",
+      "photo2.jpg",
+      "photo3.jpg"
+    ];
 
-      document.body.appendChild(confetti);
+    const imgElement = document.getElementById("slideshow-photo");
+    const bgPhotoElement = document.getElementById("bg-photo");
+    let indexPhoto = 0;
 
+    function changerPhoto() {
+      if (photos.length <= 1) return;
+
+      imgElement.classList.add("photo-fade");
       setTimeout(() => {
-        confetti.remove();
-      }, 4000);
+        indexPhoto = (indexPhoto + 1) % photos.length;
+        const nouvellePhoto = photos[indexPhoto];
+        imgElement.src = nouvellePhoto;
+        bgPhotoElement.style.backgroundImage = `url('${nouvellePhoto}')`;
+        imgElement.classList.remove("photo-fade");
+      }, 250);
     }
 
-    function lancerFete() {
-      for (let i = 0; i < 60; i++) {
-        setTimeout(creerConfetti, i * 30);
+    if (photos.length > 1) {
+      setInterval(changerPhoto, 3000);
+    }
+
+    /* --- TEXTE PROGRESSIF (EFFET MACHINE À ÉCRIRE) --- */
+    const texteComplet = "Joyeux anniversaire et bonne année à toi ! C'est un vrai plaisir de partager ces années de classe avec une personne aussi drôle, souriante et pleine de bonne humeur que toi. Entre nos fous rires, nos moments en classe et toutes nos petites histoires, tu rends vraiment chaque journée plus légère et agréable. Ne change surtout pas ! Profite à fond de ton jour. Qu'Allah veille sur toi et sur toute ta famille, et qu'il t'accorde le bonheur, la santé, l'argent, la réussite dans tes projets et la prospérité tout au long de cette nouvelle année.";
+    const elementTexte = document.getElementById("typed-text");
+
+    let indexLettre = 0;
+
+    function ecrireLettreParLettre() {
+      if (indexLettre < texteComplet.length) {
+        const caractere = texteComplet.charAt(indexLettre);
+        elementTexte.textContent += caractere;
+        indexLettre++;
+
+        let delai = 50;
+        if (caractere === "," || caractere === "!") delai = 200;
+        else if (caractere === ".") delai = 360;
+
+        setTimeout(ecrireLettreParLettre, delai);
+      } else {
+        lancerFeuxArtificeSeuls();
       }
     }
 
+    /* --- MUSIQUE --- */
+    const bgMusic = document.getElementById("bg-music");
+    const musicToggleBtn = document.getElementById("music-toggle-btn");
+
+    function lancerMusiqueContinue() {
+      bgMusic.play().then(() => {
+        musicToggleBtn.textContent = "🔊 Musique ON";
+      }).catch(() => {
+        musicToggleBtn.textContent = "▶️ Lancer musique";
+      });
+    }
+
+    function basculerMusique() {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicToggleBtn.textContent = "🔊 Musique ON";
+        }).catch(() => {});
+      } else {
+        bgMusic.pause();
+        musicToggleBtn.textContent = "🔇 Musique OFF";
+      }
+    }
+
+    /* --- COMPTE À REBOURS (3 -> 0) + OUVERTURE FENÊTRE + IMAGE 1 + FÊTE --- */
+    const mainCard = document.getElementById("main-card");
+    const countdownOverlay = document.getElementById("countdown-overlay");
+    const countdownNumber = document.getElementById("countdown-number");
+    const surpriseModal = document.getElementById("surprise-modal");
+    const modalPhoto1 = document.getElementById("modal-photo-1");
+
+    let sequenceEnCours = false;
+    let minuteursCompte = [];
+
+    function demarrerSequenceCadeau() {
+      if (sequenceEnCours) return;
+      sequenceEnCours = true;
+
+      minuteursCompte.forEach(id => clearTimeout(id));
+      minuteursCompte = [];
+
+      // Démarre la musique dès l'appui (geste utilisateur autorisé) et la laisse jouer tout le long
+      lancerMusiqueContinue();
+
+      mainCard.classList.add("hidden-screen");
+      surpriseModal.classList.remove("active");
+      countdownOverlay.classList.add("active");
+
+      const etapes = ["3", "2", "1", "0"];
+      etapes.forEach((chiffre, idx) => {
+        const id = setTimeout(() => {
+          countdownNumber.textContent = chiffre;
+          // Relance l'animation pop sur chaque chiffre
+          countdownNumber.style.animation = "none";
+          void countdownNumber.offsetWidth;
+          countdownNumber.style.animation = "countPop 0.85s cubic-bezier(0.2, 1.3, 0.4, 1)";
+        }, idx * 850);
+        minuteursCompte.push(id);
+      });
+
+      // Après "0", ouverture de la fenêtre avec l'image 1 + confettis sur tout le bas + feux d'artifice
+      const idFin = setTimeout(() => {
+        countdownOverlay.classList.remove("active");
+        modalPhoto1.src = "photo1.jpg";
+        surpriseModal.classList.add("active");
+        lancerEffetFeteComplet();
+        sequenceEnCours = false;
+      }, etapes.length * 850);
+
+      minuteursCompte.push(idFin);
+    }
+
+    function fermerFenetreSurprise() {
+      surpriseModal.classList.remove("active");
+      mainCard.classList.remove("hidden-screen");
+      // La musique continue de jouer pour tout le long
+    }
+
+    /* --- MOTEUR PHYSIQUE CANVAS : CONFETTIS (TOUT LE BAS) & FEUX D'ARTIFICE --- */
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function redimensionnerCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", redimensionnerCanvas);
+    redimensionnerCanvas();
+
+    const couleursFete = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#1dd1a1', '#ffeaa7', '#ff9f43', '#ffffff'];
+
+    let confettis = [];
+    let fusees = [];
+    let etincelles = [];
+    let jetFinTimestamp = 0;
+    let minuteursFusees = [];
+
+    // Éjecte des confettis depuis TOUTE la largeur du bas de l'écran
+    function emettreJetConfettisToutLeBas(intensite = 1) {
+      const nbConfettis = Math.round(14 * intensite);
+      for (let i = 0; i < nbConfettis; i++) {
+        // Position répartie sur toute la largeur du bas (0% à 100%)
+        const ratioX = Math.random();
+        const xDepart = ratioX * canvas.width;
+
+        // Orientation naturelle vers le centre/haut selon la position horizontale
+        const déviationVersCentre = (0.5 - ratioX) * 6.5;
+        const vx = déviationVersCentre + (Math.random() - 0.5) * 4.5;
+        const vy = -(Math.random() * 8.5 + 10.5) * (0.9 + Math.random() * 0.25);
+
+        confettis.push({
+          x: xDepart,
+          y: canvas.height - 6,
+          vx: vx,
+          vy: vy,
+          w: Math.random() * 7 + 6,
+          h: Math.random() * 5 + 4,
+          color: couleursFete[Math.floor(Math.random() * couleursFete.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.28,
+          alpha: 1,
+          toucheMur: false
+        });
+      }
+    }
+
+    function lancerFusee(xDepart) {
+      const couleur = couleursFete[Math.floor(Math.random() * couleursFete.length)];
+      fusees.push({
+        x: xDepart,
+        y: canvas.height,
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: -(Math.random() * 3.8 + 8.5),
+        cibleY: canvas.height * (Math.random() * 0.22 + 0.11),
+        color: couleur,
+        trail: []
+      });
+    }
+
+    function exploserFusee(x, y, couleur) {
+      const nbParticules = 75;
+      for (let i = 0; i < nbParticules; i++) {
+        const angle = (Math.PI * 2 * i) / nbParticules + (Math.random() - 0.5) * 0.18;
+        const vitesse = Math.random() * 4.2 + 1.3;
+        etincelles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * vitesse,
+          vy: Math.sin(angle) * vitesse,
+          color: i % 4 === 0 ? '#ffffff' : couleur,
+          size: Math.random() * 2.4 + 1.5,
+          alpha: 1,
+          decay: Math.random() * 0.008 + 0.0055,
+          flicker: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function lancerFeuxArtificeSeuls() {
+      minuteursFusees.forEach(id => clearTimeout(id));
+      minuteursFusees = [];
+
+      const vagues = [
+        [0.20, 0.50, 0.80],
+        [0.32, 0.68],
+        [0.15, 0.50, 0.85],
+        [0.28, 0.72],
+        [0.22, 0.50, 0.78]
+      ];
+
+      vagues.forEach((positions, indexVague) => {
+        const delaiVague = indexVague * 950;
+        positions.forEach((ratioX, idxFusee) => {
+          const id = setTimeout(() => {
+            lancerFusee(canvas.width * ratioX);
+          }, delaiVague + idxFusee * 140);
+          minuteursFusees.push(id);
+        });
+      });
+    }
+
+    function lancerEffetFeteComplet() {
+      jetFinTimestamp = performance.now() + 6000;
+      lancerFeuxArtificeSeuls();
+    }
+
+    function boucleAnimation(now) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (now < jetFinTimestamp) {
+        const tempsRestant = jetFinTimestamp - now;
+        const intensite = tempsRestant > 4200 ? 1.4 : 1.0;
+        emettreJetConfettisToutLeBas(intensite);
+      }
+
+      for (let i = confettis.length - 1; i >= 0; i--) {
+        const c = confettis[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.28;
+        c.vx *= 0.992;
+        c.rot += c.vRot;
+
+        // Effet "mur / ruissellement" sur les bords gauche et droit
+        if (c.x <= 6) {
+          c.x = 6;
+          c.vx = 0;
+          c.vy = Math.max(c.vy * 0.5, 2.2);
+          c.toucheMur = true;
+        } else if (c.x >= canvas.width - 6) {
+          c.x = canvas.width - 6;
+          c.vx = 0;
+          c.vy = Math.max(c.vy * 0.5, 2.2);
+          c.toucheMur = true;
+        }
+
+        // Effet sur le plafond (haut de l'écran)
+        if (c.y <= 6) {
+          c.y = 6;
+          c.vy = 1.4;
+          c.vx *= 0.75;
+        }
+
+        if (c.toucheMur) {
+          c.alpha -= 0.0075;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, c.alpha);
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+
+        if (c.y > canvas.height + 20 || c.alpha <= 0) {
+          confettis.splice(i, 1);
+        }
+      }
+
+      for (let i = fusees.length - 1; i >= 0; i--) {
+        const f = fusees[i];
+        f.trail.push({ x: f.x, y: f.y });
+        if (f.trail.length > 10) f.trail.shift();
+
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.11;
+
+        for (let t = 0; t < f.trail.length; t++) {
+          const p = f.trail[t];
+          ctx.save();
+          ctx.globalAlpha = (t / f.trail.length) * 0.6;
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.fillStyle = "#fff";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (f.y <= f.cibleY || f.vy >= -0.8) {
+          exploserFusee(f.x, f.y, f.color);
+          fusees.splice(i, 1);
+        }
+      }
+
+      for (let i = etincelles.length - 1; i >= 0; i--) {
+        const e = etincelles[i];
+        e.x += e.vx;
+        e.y += e.vy;
+        e.vx *= 0.965;
+        e.vy *= 0.965;
+        e.vy += 0.045;
+        e.alpha -= e.decay;
+        e.flicker += 0.35;
+
+        const scintillement = 0.7 + 0.3 * Math.sin(e.flicker);
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, e.alpha * scintillement);
+        ctx.fillStyle = e.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (e.alpha <= 0) {
+          etincelles.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(boucleAnimation);
+    }
+
+    requestAnimationFrame(boucleAnimation);
+
     window.onload = () => {
-      setTimeout(lancerFete, 500);
+      setTimeout(ecrireLettreParLettre, 600);
     };
   </script>
 
