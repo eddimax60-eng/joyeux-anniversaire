@@ -330,12 +330,28 @@
     .featured-photo-wrap {
       width: 210px;
       height: 210px;
-      margin: 0 auto 18px;
+      margin: 0 auto 10px;
       border-radius: 24px;
       padding: 4px;
       background: linear-gradient(45deg, #feca57, #ff6b6b, #48dbfb, #ff9ff3);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.3s ease;
       animation: photoAppear 0.55s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    .featured-photo-wrap.dragging {
+      animation: none;
+      transition: none;
+    }
+
+    .featured-photo-wrap.swiped-up {
+      animation: none;
+      transform: translateY(-130%) scale(0.9) !important;
+      opacity: 0 !important;
     }
 
     @keyframes photoAppear {
@@ -350,6 +366,34 @@
       border-radius: 20px;
       border: 2px solid rgba(255, 255, 255, 0.85);
       background-color: rgba(255, 255, 255, 0.15);
+      pointer-events: none;
+    }
+
+    .swipe-hint {
+      font-size: 0.84rem;
+      color: #ffeaa7;
+      margin-bottom: 14px;
+      opacity: 0.95;
+    }
+
+    .surprise-video-wrap {
+      display: none;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: #000;
+    }
+
+    .surprise-video-wrap.active {
+      display: block;
+      animation: photoAppear 0.45s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    .surprise-video-wrap video {
+      width: 100%;
+      max-height: 260px;
+      display: block;
     }
 
     .surprise-note {
@@ -434,8 +478,15 @@
       <h2>C'est la fête ! 🎉</h2>
       <p class="surprise-sub">Joyeux anniversaire &amp; bonne année, Princesse Koné ✨</p>
 
-      <div class="featured-photo-wrap">
-        <img id="modal-photo-1" src="photo1.jpg" alt="Photo 1 de Princesse Koné">
+      <div id="photo-gate">
+        <div class="featured-photo-wrap" id="modal-photo-4-wrap">
+          <img id="modal-photo-4" src="photo4.jpg" alt="Photo 4 de Princesse Koné">
+        </div>
+        <p class="swipe-hint">⬆️ Glisse la photo vers le haut ou appuie dessus pour la vidéo</p>
+      </div>
+
+      <div class="surprise-video-wrap" id="surprise-video-wrap">
+        <video id="surprise-video" src="video.mp4" controls playsinline preload="metadata"></video>
       </div>
 
       <p class="surprise-note">
@@ -457,7 +508,8 @@
     const photos = [
       "photo1.jpg",
       "photo2.jpg",
-      "photo3.jpg"
+      "photo3.jpg",
+      "photo4.jpg"
     ];
 
     const imgElement = document.getElementById("slideshow-photo");
@@ -526,12 +578,85 @@
       }
     }
 
-    /* --- COMPTE À REBOURS (3 -> 0) + OUVERTURE FENÊTRE + IMAGE 1 + FÊTE --- */
+    /* --- PHOTO 4 (GLISSER VERS LE HAUT OU APPUYER) -> VIDÉO --- */
+    const photoGate = document.getElementById("photo-gate");
+    const modalPhoto4Wrap = document.getElementById("modal-photo-4-wrap");
+    const modalPhoto4 = document.getElementById("modal-photo-4");
+    const surpriseVideoWrap = document.getElementById("surprise-video-wrap");
+    const surpriseVideo = document.getElementById("surprise-video");
+
+    let startTouchY = 0;
+    let currentTouchY = 0;
+    let isSwipingPhoto = false;
+    let videoRevealed = false;
+
+    function reinitialiserEtapeVideo() {
+      videoRevealed = false;
+      isSwipingPhoto = false;
+      currentTouchY = 0;
+      surpriseVideo.pause();
+      surpriseVideo.currentTime = 0;
+      surpriseVideoWrap.classList.remove("active");
+      photoGate.style.display = "block";
+      modalPhoto4Wrap.classList.remove("swiped-up", "dragging");
+      modalPhoto4Wrap.style.transform = "";
+      modalPhoto4Wrap.style.opacity = "";
+      modalPhoto4.src = "photo4.jpg";
+    }
+
+    function afficherVideoSurprise() {
+      if (videoRevealed) return;
+      videoRevealed = true;
+
+      bgMusic.pause();
+      musicToggleBtn.textContent = "🔇 Musique OFF";
+
+      modalPhoto4Wrap.classList.remove("dragging");
+      modalPhoto4Wrap.classList.add("swiped-up");
+
+      setTimeout(() => {
+        photoGate.style.display = "none";
+        surpriseVideoWrap.classList.add("active");
+        surpriseVideo.play().catch(() => {});
+      }, 280);
+    }
+
+    modalPhoto4Wrap.addEventListener("touchstart", (e) => {
+      if (videoRevealed) return;
+      isSwipingPhoto = true;
+      startTouchY = e.touches[0].clientY;
+      currentTouchY = 0;
+      modalPhoto4Wrap.classList.add("dragging");
+    }, { passive: true });
+
+    modalPhoto4Wrap.addEventListener("touchmove", (e) => {
+      if (!isSwipingPhoto || videoRevealed) return;
+      currentTouchY = Math.min(0, e.touches[0].clientY - startTouchY);
+      modalPhoto4Wrap.style.transform = `translateY(${currentTouchY}px)`;
+      modalPhoto4Wrap.style.opacity = String(Math.max(0.2, 1 + currentTouchY / 180));
+    }, { passive: true });
+
+    modalPhoto4Wrap.addEventListener("touchend", () => {
+      if (!isSwipingPhoto || videoRevealed) return;
+      isSwipingPhoto = false;
+      modalPhoto4Wrap.classList.remove("dragging");
+
+      if (currentTouchY < -45 || Math.abs(currentTouchY) < 12) {
+        afficherVideoSurprise();
+      } else {
+        modalPhoto4Wrap.style.transform = "";
+        modalPhoto4Wrap.style.opacity = "";
+      }
+      currentTouchY = 0;
+    });
+
+    modalPhoto4Wrap.addEventListener("click", afficherVideoSurprise);
+
+    /* --- COMPTE À REBOURS (3 -> 0) + OUVERTURE FENÊTRE + PHOTO 4 + FÊTE --- */
     const mainCard = document.getElementById("main-card");
     const countdownOverlay = document.getElementById("countdown-overlay");
     const countdownNumber = document.getElementById("countdown-number");
     const surpriseModal = document.getElementById("surprise-modal");
-    const modalPhoto1 = document.getElementById("modal-photo-1");
 
     let sequenceEnCours = false;
     let minuteursCompte = [];
@@ -543,7 +668,6 @@
       minuteursCompte.forEach(id => clearTimeout(id));
       minuteursCompte = [];
 
-      // Démarre la musique dès l'appui (geste utilisateur autorisé) et la laisse jouer tout le long
       lancerMusiqueContinue();
 
       mainCard.classList.add("hidden-screen");
@@ -554,7 +678,6 @@
       etapes.forEach((chiffre, idx) => {
         const id = setTimeout(() => {
           countdownNumber.textContent = chiffre;
-          // Relance l'animation pop sur chaque chiffre
           countdownNumber.style.animation = "none";
           void countdownNumber.offsetWidth;
           countdownNumber.style.animation = "countPop 0.85s cubic-bezier(0.2, 1.3, 0.4, 1)";
@@ -562,10 +685,9 @@
         minuteursCompte.push(id);
       });
 
-      // Après "0", ouverture de la fenêtre avec l'image 1 + confettis sur tout le bas + feux d'artifice
       const idFin = setTimeout(() => {
         countdownOverlay.classList.remove("active");
-        modalPhoto1.src = "photo1.jpg";
+        reinitialiserEtapeVideo();
         surpriseModal.classList.add("active");
         lancerEffetFeteComplet();
         sequenceEnCours = false;
@@ -575,9 +697,9 @@
     }
 
     function fermerFenetreSurprise() {
+      surpriseVideo.pause();
       surpriseModal.classList.remove("active");
       mainCard.classList.remove("hidden-screen");
-      // La musique continue de jouer pour tout le long
     }
 
     /* --- MOTEUR PHYSIQUE CANVAS : CONFETTIS (TOUT LE BAS) & FEUX D'ARTIFICE --- */
@@ -599,15 +721,11 @@
     let jetFinTimestamp = 0;
     let minuteursFusees = [];
 
-    // Éjecte des confettis depuis TOUTE la largeur du bas de l'écran
     function emettreJetConfettisToutLeBas(intensite = 1) {
       const nbConfettis = Math.round(14 * intensite);
       for (let i = 0; i < nbConfettis; i++) {
-        // Position répartie sur toute la largeur du bas (0% à 100%)
         const ratioX = Math.random();
         const xDepart = ratioX * canvas.width;
-
-        // Orientation naturelle vers le centre/haut selon la position horizontale
         const déviationVersCentre = (0.5 - ratioX) * 6.5;
         const vx = déviationVersCentre + (Math.random() - 0.5) * 4.5;
         const vy = -(Math.random() * 8.5 + 10.5) * (0.9 + Math.random() * 0.25);
@@ -705,7 +823,6 @@
         c.vx *= 0.992;
         c.rot += c.vRot;
 
-        // Effet "mur / ruissellement" sur les bords gauche et droit
         if (c.x <= 6) {
           c.x = 6;
           c.vx = 0;
@@ -718,7 +835,6 @@
           c.toucheMur = true;
         }
 
-        // Effet sur le plafond (haut de l'écran)
         if (c.y <= 6) {
           c.y = 6;
           c.vy = 1.4;
